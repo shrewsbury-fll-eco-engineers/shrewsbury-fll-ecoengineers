@@ -27,18 +27,21 @@ def mission_five(r: robot):
     r.robot.straight(750)
     r.robot.reset(0, 0)
     
+    
     # Adjust settings for precision section
     r.robot.settings(straight_speed=400, straight_acceleration=800, turn_rate=150, turn_acceleration=300)
     
     # Boosted motor speed from 40 to 600
     r.ram.run_angle(600, -70)
+    #r.lam.run_angle(600, -120)
     r.robot.straight(128)
+    r.lam.run_angle(600, 90)
     r.robot.turn(-25)
     r.robot.straight(-128)
     
     r.robot.reset(0, 0)
     r.robot.turn(15)
-    r.robot.straight(-42)
+    r.robot.straight(-45)
     
     r.ram.run_angle(600, 70)
     r.robot.straight(28)
@@ -50,18 +53,18 @@ def mission_five(r: robot):
     r.robot.settings(straight_speed=700, straight_acceleration=1400, turn_rate=220, turn_acceleration=440)
     
     r.robot.straight(-200)
-    r.robot.turn(10)
-    r.robot.straight(-50)
+    r.robot.turn(5)
+    r.robot.straight(-73)
     
     # Increased attachment speeds
-    r.ram.run_angle(600, 90)
-    r.lam.run_angle(600, 90)
+    #r.ram.run_angle(600, 90)
+    #r.lam.run_angle(600, 90)
     
-    r.robot.straight(-240)
-    r.robot.turn(45)
-    r.robot.straight(-300)
-    r.robot.turn(45)
-    r.robot.straight(-400)
+    #r.robot.straight(-240)
+    r.robot.turn(35)
+    #r.robot.straight(-300)
+    #r.robot.turn(45)
+    r.robot.straight(-1000)
 
 ################################
 # KEEP THIS AT THE END OF THE FILE
