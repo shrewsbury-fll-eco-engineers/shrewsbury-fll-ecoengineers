@@ -33,9 +33,9 @@ def mission_seven(r: robot):
     r.robot.settings(straight_speed=400, turn_rate=TURN_RATE)
     r.robot.straight(650)
 
-    r.lam.run_time(-150,2750)
+    r.lam.run_time(100,2750)
     r.robot.straight(-200)
-    r.lam.run_time(200,1000)
+    r.lam.run_time(-100,1000)
     r.robot.straight(-10000)
 
 ################################
