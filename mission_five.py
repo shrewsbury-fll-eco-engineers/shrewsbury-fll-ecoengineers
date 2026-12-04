@@ -1,11 +1,10 @@
-
 ################################################################################
 # mission_five.py
 #
-# Description: Reaching Roots mission
+# Description: Reaching Roots mission (Optimized)
 # Author(s): [Your Name(s)]
 # Date: 2026-10-17
-# Version: 1.0
+# Version: 2.0
 #
 # Dependencies:
 # - robot
@@ -17,80 +16,55 @@ from pybricks.tools import wait
 
 
 def mission_five(r: robot):
-    print("Running Reaching Roots Mission")
+    print("Running Reaching Roots Mission (Fast)")
 
-    # Drive toward the mission model
-    #r.robot.straight(690)
-    #r.robot.turn(89)
-
-    # Activate the ram mechanism
-    #r.ram.run_angle(300, -40)
-
-    # Approach the roots
-    #r.robot.straight(475)
-
-    # Operate the attachment to extend the roots
+    # Initialize gyro and snappy drive settings
     r.robot.use_gyro(True)
-    r.robot.settings(straight_speed=300, straight_acceleration=400, turn_rate=120, turn_acceleration=240)
+    r.robot.settings(straight_speed=600, straight_acceleration=1200, turn_rate=200, turn_acceleration=400)
+    
+    # Initial mechanism action and approach
     r.ram.run_angle(1000, 120)
     r.robot.straight(750)
     r.robot.reset(0, 0)
-    wait(100)
-    r.robot.settings(straight_speed=300, straight_acceleration=400, turn_rate=110, turn_acceleration=220)#40 is working slow speed
-    wait(100)
-    r.ram.run_angle(40, -70)
-    wait(100)
+    
+    
+    # Adjust settings for precision section
+    r.robot.settings(straight_speed=400, straight_acceleration=800, turn_rate=150, turn_acceleration=300)
+    
+    # Boosted motor speed from 40 to 600
+    r.ram.run_angle(600, -70)
+    #r.lam.run_angle(600, -120)
     r.robot.straight(128)
-    wait(100)
+    r.lam.run_angle(600, 90)
     r.robot.turn(-25)
-    wait(100)
-    r.robot.straight(-128)#1st lift and reverse
+    r.robot.straight(-128)
+    
     r.robot.reset(0, 0)
     r.robot.turn(15)
-    r.robot.straight(-42)
-    r.ram.run_angle(40, 70)
+    r.robot.straight(-45)
+    
+    r.ram.run_angle(600, 70)
     r.robot.straight(28)
-    r.ram.run_angle(40, -90)
+    r.ram.run_angle(600, -90)
     r.robot.straight(185)
     r.robot.turn(-20)
-    #r.robot.settings(straight_speed=300, straight_acceleration=400, turn_rate=120, turn_acceleration=240)
-    r.robot.settings(straight_speed=600, straight_acceleration=1200, turn_rate=120, turn_acceleration=240)
-
-    wait(100)
-    #r.robot.turn(-25)
-    #wait(100)
+    
+    # Maximize speed for return travel
+    r.robot.settings(straight_speed=700, straight_acceleration=1400, turn_rate=220, turn_acceleration=440)
+    
     r.robot.straight(-200)
-    r.robot.turn(10)
-    r.robot.straight(-50)
-    r.ram.run_angle(100, 90)
-    r.lam.run_angle (40,90)
-    r.robot.straight(-240)
-    r.robot.turn(45)
-    r.robot.straight(-300)
-    r.robot.turn(45)
-    r.robot.straight(-400)
-    # r.robot.straight(-100)
-    # r.ram.run_angle(300, 180)
-    #r.robot.straight(60)
-    #r.ram.run_angle(300, -150)
-    #r.robot.straight(-100)
-    #r.ram.run_angle(300, 120)
-   # r.robot.straight(60)
-    #r.ram.run_angle(300, -150)
-   # r.robot.straight(-745)
-    #r.ram.run_angle(10000, 360)
-    #r.ram.run_angle(10000, 360)
-
-    # Activate the secondary attachment if required
-    #r.lam.run_angle(30, 75)
-    #wait(1000)
-    #r.lam.run_angle(30, -70)
-
-    # Back away from the mission model
-    #r.robot.straight(-475)
-    #r.robot.turn(-90)
-    #r.robot.straight(-690)
-
+    r.robot.turn(5)
+    r.robot.straight(-73)
+    
+    # Increased attachment speeds
+    #r.ram.run_angle(600, 90)
+    #r.lam.run_angle(600, 90)
+    
+    #r.robot.straight(-240)
+    r.robot.turn(35)
+    #r.robot.straight(-300)
+    #r.robot.turn(45)
+    r.robot.straight(-1000)
 
 ################################
 # KEEP THIS AT THE END OF THE FILE
