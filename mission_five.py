@@ -33,7 +33,7 @@ def mission_five(r: robot):
     
     # Boosted motor speed from 40 to 600
     r.ram.run_angle(600, -70)
-    #r.lam.run_angle(600, -120)
+    r.lam.run_angle(600, -100)
     r.robot.straight(128)
     r.lam.run_angle(600, 90)
     r.robot.turn(-25)
