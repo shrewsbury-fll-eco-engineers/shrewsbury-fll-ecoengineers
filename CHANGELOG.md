@@ -9,7 +9,7 @@
 
 ### Added
 - Line-up helpers in `robot.py`: `square_on_wall()`, `drive_until_line()` and `square_on_line()`.
-- Color sensors on ports C (left) and D (right). The robot still runs if they aren't plugged in.
+- Color sensor settings for ports C (left) and D (right). They are commented out in `PORT_MAPPING` until the sensors are mounted (otherwise the hub prints an ENODEV error at startup).
 - `color_check.py` to check color sensor left/right wiring and set `BLACK_THRESHOLD`.
 
 ### Removed

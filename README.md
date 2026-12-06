@@ -28,7 +28,7 @@ GitHub Pages publishes only the simulation as the site homepage. To enable deplo
 |---|---|
 | Drive motors | Left = Port B (`COUNTERCLOCKWISE`), Right = Port F (`CLOCKWISE`) |
 | Attachment motors | Left = Port A, Right = Port E |
-| Color sensors (optional) | Left = Port C, Right = Port D, pointing down at the mat |
+| Color sensors (optional, not mounted yet) | Left = Port C, Right = Port D, pointing down at the mat. Uncomment `lcs`/`rcs` in `PORT_MAPPING` after mounting |
 | Wheels | 56 x 28 mm black wheels; `AXLE_TRACK` 114 mm (best value from a 104-119 mm sweep; a ruler says 119 mm). The 56 x 14 blue wheels need 113 mm |
 | Driving | Gyro-assisted, `STRAIGHT_ACCEL` 500, heading gain x8 |
 | Gyro calibration | `HEADING_CORRECTIONS` in `robot.py`: lucky-chicken-2 = 363.7 (its gyro reads ~1% high); each hub needs its own value |

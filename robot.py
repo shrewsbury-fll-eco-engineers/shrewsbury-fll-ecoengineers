@@ -211,11 +211,12 @@ PORT_MAPPING: dict[str, Port] = {
     "rdm": Port.F,  # Right Drive Motor (Required) — verified physical right on lucky-chicken-2
     "lam": Port.A,  # Left Attachment Motor  — verified on lucky-chicken-2
     "ram": Port.E,  # Right Attachment Motor — verified on lucky-chicken-2
-    # Color sensors are optional. If one isn't plugged in, the robot still
-    # runs: the line helpers just won't find a line and stop at max_distance.
-    # Check left/right with color_check.py after mounting them.
-    "lcs": Port.C,  # Left Color Sensor
-    "rcs": Port.D,  # Right Color Sensor
+    # Color sensors: NOT mounted on lucky-chicken-2 yet, so they are off.
+    # After mounting them on ports C and D, remove the # from both lines
+    # and check left/right with color_check.py. Until then, the line
+    # helpers just drive max_distance and report "no line found".
+    #"lcs": Port.C,  # Left Color Sensor
+    #"rcs": Port.D,  # Right Color Sensor
 }
 
 
