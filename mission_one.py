@@ -14,11 +14,9 @@
 #
 ################################################################################
 from robot import robot
-from pybricks.tools import wait, StopWatch
 
 def mission_one(r: robot):
     print("Running Mission 1")
-    # Your code goes here...
     r.robot.settings(400,800,120,240)
     r.lam.run_angle(300, 120)
     r.robot.straight(451)

@@ -14,7 +14,6 @@
 #
 ################################################################################
 from robot import robot
-from pybricks.tools import wait, StopWatch
 
 def mission_eight(r: robot):
     print("Running Mission 8")

@@ -27,22 +27,17 @@ from pybricks.tools import hub_menu, wait
 
 def menu(r: robot):
     from mission_one import mission_one
-    from mission_two import mission_two
     from mission_three import mission_three
     from mission_four import mission_four
     from mission_five import mission_five
     from mission_six import mission_six
     from mission_seven import mission_seven
-    #from mission_eight import mission_eight
-    #from mission_nine import mission_nine
-    #from mission_fifteen import mission_fifteen
-    #from mission_fifteen_part_two import mission_fifteen_part_two
     # Missions in run order: (menu label, function).
     # The menu opens on the first entry, and after each mission it moves
     # to the next one, so this list IS the match run order.
-    # Match order: 7, 6, 4, 1, 5, 3. The rest stay reachable with the arrows.
-    # Mission 12 is left out until it is ready (it used to be on the
-    # menu but did nothing when selected, which wasted button presses).
+    # Match order: 7, 6, 4, 1, 5, 3. Use the arrows to pick a different one.
+    # Missions 2, 8 and 9 are empty templates: add them here (and import
+    # them above) once they have code, so they don't waste button presses.
     missions = [
         ("7", mission_seven),
         ("6", mission_six),
@@ -50,11 +45,6 @@ def menu(r: robot):
         ("1", mission_one),
         ("5", mission_five),
         ("3", mission_three),
-        #("2", mission_two),
-        #("8", mission_eight),
-        #("9", mission_nine),
-        #(15, mission_fifteen),
-        #(16, mission_fifteen_part_two),
     ]
     labels = [label for label, _ in missions]
     reversed_display = (
@@ -77,6 +67,9 @@ def menu(r: robot):
         selected = hub_menu(*ordered)
 
         index = labels.index(selected)
+        # Same starting state every time: default speeds, gyro heading 0,
+        # distance 0. No settings carry over from the previous mission.
+        r.reset_for_mission()
         try:
             missions[index][1](r)
         except SystemExit:
@@ -84,9 +77,9 @@ def menu(r: robot):
             # stopped mission returns to the menu (and still advances to
             # the next mission) instead of ending the whole program.
             print("Mission", selected, "stopped with center button")
-            r.robot.stop()
-            r.lam.stop()
-            r.ram.stop()
+        # Let the motors go loose so the robot can be picked up and placed
+        # for the next mission without fighting the wheels.
+        r.stop_all()
 
         # Wait for the center button to be released so the press that
         # stopped the mission doesn't also select the next one.

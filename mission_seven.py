@@ -13,12 +13,11 @@
 # - pybricks.tools
 #
 ################################################################################
-from robot import STRAIGHT_SPEED, TURN_RATE, robot
+from robot import TURN_RATE, robot
 
 def mission_seven(r: robot):
     print("Running Mission 7")
     r.robot.settings(straight_speed=150, turn_rate=TURN_RATE)
-    # Your code goes here...
     r.robot.straight(300)
 
     

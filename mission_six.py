@@ -14,35 +14,15 @@
 #
 ################################################################################
 from robot import robot
-from pybricks.tools import wait, StopWatch
+from pybricks.tools import wait
 
 def mission_six(r: robot):
     print("Running Mission 6")
-    #r.robot.turn(-50)
-    #r.robot.straight(590)
-    #r.robot.turn(-40)
-    #r.robot.straight(100)
-    #r.robot.straight(-50)
-    #r.robot.turn(90)
-    #r.robot.straight(100)
-    #r.robot.turn(30)
-    #r.robot.straight(150)
-    #r.robot.settings(70,140,120,240)
-    #r.robot.straight(120)
-    #r.robot.settings(700,1400,120,240)
-    #r.robot.straight(-50)
-    #r.robot.turn(-69)
-    #r.robot.straight(-500)
-    #r.robot.turn(160)
-    #r.robot.straight(500)
-
-
-    #New Code, mission was backward
-    r.robot.settings (500, 1000, 120, 240)
+    r.robot.settings(500, 1000, 120, 240)
     r.robot.straight(100)
     r.robot.turn(-50)
     r.robot.straight(500)
-    #mission 15 (right side)
+    # Mission 15 (right side)
     r.ram.run_angle(300, -40)
     r.robot.straight(50)
     r.robot.turn(-38)
@@ -57,17 +37,14 @@ def mission_six(r: robot):
     wait(1000)
     r.ram.run_angle(50, 30)
     r.robot.straight(-50)
+    # NOTE: this ran at 120 deg/s before 2026-12-06 (attachment speed cap).
+    # At 1000 it is much faster; lower it if the arm slams.
     r.ram.run_angle(1000, -130)
-    #mission 6
+    # Mission 6
     r.robot.straight(-10)
     r.robot.turn(70)
-    #Trying out a arc move for this 
     r.robot.arc(391, angle=41)
     r.robot.turn(30)
-    #r.robot.straight(120)
-    #r.robot.turn(35)
-    #r.robot.straight(165)
-    #r.robot.turn(35)
     r.robot.straight(90)
     r.robot.settings(70, 140, 120, 240)
     r.robot.straight(90)
@@ -79,7 +56,8 @@ def mission_six(r: robot):
     r.robot.turn(160)
     r.robot.arc(400, angle=60)
 
-    
+
+################################
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.
 ################################

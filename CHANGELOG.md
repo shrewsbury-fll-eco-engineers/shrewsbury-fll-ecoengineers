@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-06
+
+### Fixed
+- Attachment motors are no longer capped at 120 deg/s. Speeds in missions like `run_angle(600, ...)` and `run_angle(1000, ...)` now run as written, so missions 5 and 6 are faster. Re-test them: arms move faster than before.
+- Every mission now starts in the same state: the menu calls `reset_for_mission()` (default drive settings, gyro heading 0, distance 0) before each mission, so settings no longer carry over from the previous mission.
+- Motors now go loose after every mission (`stop_all()`), not only when a mission is stopped with the button. Before, the wheels kept holding their position, so placing the robot by hand made the next mission start from the wrong spot.
+
+### Added
+- Line-up helpers in `robot.py`: `square_on_wall()`, `drive_until_line()` and `square_on_line()`.
+- Color sensors on ports C (left) and D (right). The robot still runs if they aren't plugged in.
+- `color_check.py` to check color sensor left/right wiring and set `BLACK_THRESHOLD`.
+
+### Removed
+- `mission_fifteen.py` and `mission_fifteen_part_two.py`: mission 15 now runs inside `mission_six.py`.
+- Commented-out code and unused imports in the mission files and `robot.py`.
+
 ## 2026-09-28
 
 ### Added

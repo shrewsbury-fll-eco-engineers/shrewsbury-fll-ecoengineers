@@ -14,12 +14,10 @@
 #
 ################################################################################
 
-from robot import robot, STRAIGHT_SPEED, TURN_RATE
-from pybricks.tools import wait
+from robot import robot
 
 def mission_three(r: robot):
     print("Running Mission 3")
-    r.robot.use_gyro(True)
     r.robot.settings(straight_speed=400, straight_acceleration=500, turn_rate=120, turn_acceleration=240)
     r.robot.straight(450)
     r.robot.straight(-100)

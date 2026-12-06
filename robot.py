@@ -8,8 +8,8 @@
 #
 # Author: ECO Engineers
 # Initial Date: 2025-03-15
-# Last Modified: 2026-09-27
-# Version: 1.2
+# Last Modified: 2026-12-06
+# Version: 1.3
 #
 # Calibration: values below were verified live on lucky-chicken-2.
 # See docs/pybricks_setup_for_vscode.md section 14 before changing them.
@@ -34,8 +34,6 @@
 ################################################################################
 
 # --- Pybricks imports (available at runtime on the hub) ---
-import umath
-
 from pybricks.pupdevices import Motor, ColorSensor
 from pybricks.parameters import (
     Port,
@@ -49,7 +47,7 @@ from pybricks.parameters import (
 )
 from pybricks.robotics import DriveBase
 from pybricks.hubs import PrimeHub
-from pybricks.tools import wait
+from pybricks.tools import wait, StopWatch
 
 # --- Typing (only evaluated by Pyright/Pylance, never on MicroPython) ---
 try:
@@ -188,7 +186,19 @@ HEADING_CORRECTIONS: dict = {
 HEADING_KP_MULTIPLIER: float = 8.0  # strong gyro heading hold; 8x gave least drift and least oscillation (lucky-chicken-2)
 TURN_RATE: int = 45  # deg/sec
 TURN_ACCEL: int = 1000  # deg/sec^2 — same platform cap as STRAIGHT_ACCEL
-ATTACHMENT_SPEED: int = 120  # deg/sec; matches recorded mission speed
+# Attachment speed used by recorded_mission.py and the Xbox controller.
+# This is NOT a speed limit: missions can run attachments faster, e.g.
+# r.ram.run_angle(600, 90) really runs at 600 deg/sec.
+ATTACHMENT_SPEED: int = 120  # deg/sec
+
+#############################################
+# Color Sensor Settings
+#############################################
+# Reflection is 0 (dark) to 100 (bright). On the FLL mat, black lines read
+# about 5-15 and white about 80-100. Run color_check.py to measure your
+# own sensors, then set BLACK_THRESHOLD between black and white
+# (closer to black).
+BLACK_THRESHOLD: int = 20
 
 #############################################
 # Define Robot Port Mappings
@@ -201,8 +211,11 @@ PORT_MAPPING: dict[str, Port] = {
     "rdm": Port.F,  # Right Drive Motor (Required) — verified physical right on lucky-chicken-2
     "lam": Port.A,  # Left Attachment Motor  — verified on lucky-chicken-2
     "ram": Port.E,  # Right Attachment Motor — verified on lucky-chicken-2
-    #"lcs": Port.C,  # Left Color Sensor (Optional — Port C is free)
-    #"rcs": Port.D,  # Right Color Sensor (Optional — Port D is free)
+    # Color sensors are optional. If one isn't plugged in, the robot still
+    # runs: the line helpers just won't find a line and stop at max_distance.
+    # Check left/right with color_check.py after mounting them.
+    "lcs": Port.C,  # Left Color Sensor
+    "rcs": Port.D,  # Right Color Sensor
 }
 
 
@@ -377,7 +390,6 @@ class robot:
                 int(kp * HEADING_KP_MULTIPLIER), ki, kd
             )
             self.robot.reset()
-            self._straight_drive_active = False
         except Exception as e:
             print("Drive base initialization error", e)
     
@@ -389,7 +401,6 @@ class robot:
                     self.port_mapping["lam"],
                     positive_direction=LAM_POSITIVE_DIRECTION,
                 )
-                self.lam.control.limits(speed=ATTACHMENT_SPEED)
             except Exception as e:
                 print("Left attachment motor initialization error:", e)
         
@@ -400,7 +411,6 @@ class robot:
                     self.port_mapping["ram"],
                     positive_direction=RAM_POSITIVE_DIRECTION,
                 )
-                self.ram.control.limits(speed=ATTACHMENT_SPEED)
             except Exception as e:
                 print("Right attachment motor initialization error", e)
         
@@ -427,7 +437,6 @@ class robot:
         """Drive forward or backward while holding the current heading."""
         if speed == 0:
             self.robot.stop()
-            self._straight_drive_active = False
             return
 
         # Do NOT call self.robot.reset() here. With gyro driving on, reset()
@@ -435,7 +444,6 @@ class robot:
         # turn, so the robot swings back to its pre-turn heading (measured:
         # -46 deg while backing up after a 45 deg turn). drive() already
         # holds the heading the robot has right now.
-        self._straight_drive_active = True
         self.robot.drive(speed, 0)
 
     def face(self, target):
@@ -454,17 +462,162 @@ class robot:
     def brake_drive(self):
         """Stop driving by braking (quicker, crisper stop than stop_drive)."""
         self.robot.brake()
-        self._straight_drive_active = False
 
     def stop_drive(self):
         """Stop driving and require a new heading reference next time."""
         self.robot.stop()
-        self._straight_drive_active = False
 
     def drive_turn(self, rate):
         """Turn in place and require a new heading reference afterward."""
-        self._straight_drive_active = False
         self.robot.drive(0, rate)
+
+    #####################################
+    # Mission start / end
+    #####################################
+
+    def reset_for_mission(self):
+        """Put the robot in the same known state before every mission.
+
+        The menu calls this right before each mission, so every mission
+        starts exactly like it would after a fresh power-on:
+        - drive settings back to the defaults at the top of this file
+        - gyro on, heading = 0 (the way the robot faces in base)
+        - driven distance = 0, attachment angles = 0
+        Missions that want other speeds call r.robot.settings(...) themselves.
+        """
+        # reset() also stops the drive base and sets the gyro heading to 0.
+        self.robot.use_gyro(True)
+        self.robot.reset(0, 0)
+        self.robot.settings(
+            STRAIGHT_SPEED, STRAIGHT_ACCEL,
+            TURN_RATE, TURN_ACCEL,
+        )
+        self.lam.reset_angle(0)
+        self.ram.reset_angle(0)
+
+    def stop_all(self):
+        """Let every motor go loose so the robot can be picked up and placed.
+
+        The menu calls this after every mission. If the motors kept holding
+        their last position, moving the robot by hand would make the next
+        mission start from the wrong spot.
+        """
+        self.robot.stop()
+        self.lam.stop()
+        self.ram.stop()
+
+    #####################################
+    # Re-aligning during a mission
+    #####################################
+    # Small start-position errors grow the farther the robot drives.
+    # These helpers fix them in the middle of a mission by lining up
+    # against something on the field.
+
+    def _mm_to_deg(self, mm_per_s):
+        """Convert a drive speed in mm/s to wheel speed in deg/s."""
+        return int(mm_per_s * 360 / (3.14159 * TIRE_DIAMETER))
+
+    def square_on_wall(self, backward=True, power=40, max_time=1500, heading=0):
+        """Push gently into a wall until both wheels stop, so the robot is square to it.
+
+        Start within about 10 cm of the wall. When it's done, the gyro
+        heading is set to `heading` and the driven distance to 0.
+
+        Arguments:
+            backward: True to back into the wall, False to drive forward into it.
+            power: how hard to push, 0-100. Keep it low (30-50).
+            max_time: give up after this many ms if no wall is found.
+            heading: the heading the robot faces once squared on this wall.
+
+        Example:
+            r.square_on_wall()                # back into the wall behind
+            r.robot.straight(400)             # distance now measured from the wall
+        """
+        duty = -power if backward else power
+        self.robot.stop()
+        self.ldm.dc(duty)
+        self.rdm.dc(duty)
+        watch = StopWatch()
+        wait(300)  # let the wheels get moving before checking for a stop
+        while watch.time() < max_time:
+            if abs(self.ldm.speed()) < 30 and abs(self.rdm.speed()) < 30:
+                break
+            wait(10)
+        wait(200)  # keep pushing a moment so both wheels sit flat
+        self.robot.reset(0, heading)
+
+    def drive_until_line(self, speed=150, max_distance=600, threshold=BLACK_THRESHOLD):
+        """Drive straight until either color sensor sees a black line.
+
+        Use a negative speed to drive backward. Stops after max_distance mm
+        if no line is found.
+
+        Returns:
+            True if a line was found, False if it gave up.
+
+        Example:
+            r.drive_until_line(200)           # drive to the next black line
+            r.robot.straight(60)              # then a short, exact move
+        """
+        start = self.robot.distance()
+        self.robot.drive(speed, 0)
+        found = False
+        while abs(self.robot.distance() - start) < max_distance:
+            if self.lcs.reflection() < threshold or self.rcs.reflection() < threshold:
+                found = True
+                break
+            wait(5)
+        self.robot.brake()
+        if not found:
+            print("drive_until_line: no line found within", max_distance, "mm")
+        return found
+
+    def square_on_line(self, speed=80, max_distance=300, threshold=BLACK_THRESHOLD, heading=None):
+        """Drive to a black line and stop each wheel on it, so the robot is square to the line.
+
+        Each wheel stops when the color sensor on its side sees black.
+        Needs both color sensors (left on lcs, right on rcs). Go slowly:
+        speed 50-100 mm/s works best.
+
+        Arguments:
+            speed: mm/s; negative to back onto a line.
+            max_distance: give up after this many mm.
+            threshold: reflection below this counts as black.
+            heading: if given, the gyro is set to this heading once squared.
+
+        Returns:
+            True if both sensors found the line, False if it gave up.
+        """
+        self.robot.stop()
+        wheel_speed = self._mm_to_deg(speed)
+        max_deg = self._mm_to_deg(max_distance)
+        left_start = self.ldm.angle()
+        right_start = self.rdm.angle()
+        self.ldm.run(wheel_speed)
+        self.rdm.run(wheel_speed)
+        left_done = False
+        right_done = False
+        while not (left_done and right_done):
+            if not left_done and self.lcs.reflection() < threshold:
+                self.ldm.hold()
+                left_done = True
+            if not right_done and self.rcs.reflection() < threshold:
+                self.rdm.hold()
+                right_done = True
+            if (abs(self.ldm.angle() - left_start) > max_deg
+                    or abs(self.rdm.angle() - right_start) > max_deg):
+                self.ldm.hold()
+                self.rdm.hold()
+                print("square_on_line: line not found within", max_distance, "mm")
+                break
+            wait(5)
+        found = left_done and right_done
+        # Make the drive base start fresh from where the wheels are now.
+        if heading is None:
+            self.robot.reset(0, self.hub.imu.heading())
+        else:
+            self.robot.reset(0, heading)
+        return found
 
     def show_battery_level(self):
         """Display battery level using LED ring and matrix."""
