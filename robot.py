@@ -1,7 +1,7 @@
 ################################################################################
 # robot.py
 #
-# Defines the Robot class for SPIKE Prime, handling motor and sensor initialization,
+# Defines the Robot class for SPIKE Prime, handling motor initialization,
 # drive base configuration, and additional utility functions. This module also 
 # centralizes all necessary imports so that mission files can use robot features 
 # without redundant imports.
@@ -15,14 +15,14 @@
 # See docs/pybricks_setup_for_vscode.md section 14 before changing them.
 #
 # Dependencies:
-# - pybricks.pupdevices (Motor, ColorSensor)
+# - pybricks.pupdevices (Motor)
 # - pybricks.parameters (Port, Direction, Axis, Side, Stop, Color, Button, Icon)
 # - pybricks.robotics (DriveBase)
 # - pybricks.hubs (PrimeHub)
 # - pybricks.tools (wait, StopWatch)
 #
 # Configuration:
-# - Defines port mappings for motors and sensors
+# - Defines port mappings for motors
 # - Sets up robot dimensions, motor directions, and display orientation
 # - Provides battery level indication and other helper functions
 #
@@ -34,7 +34,7 @@
 ################################################################################
 
 # --- Pybricks imports (available at runtime on the hub) ---
-from pybricks.pupdevices import Motor, ColorSensor
+from pybricks.pupdevices import Motor
 from pybricks.parameters import (
     Port,
     Direction,
@@ -102,21 +102,12 @@ if TYPE_CHECKING:
         def stop(self) -> None: ...
 
         def done(self) -> bool: ...
-
-    class ColorSensorLike(Protocol):
-        """Structural type matching both ColorSensor and NoOpColorSensor."""
-
-        def reflection(self) -> int: ...
-        def ambient(self) -> int: ...
 else:
     # Runtime fallbacks so annotation names exist on MicroPython.
     # Function-body annotations (self.x: T) are NOT evaluated in
     # CPython ≥3.0 or MicroPython, but module/class-level references
     # would be — these empty classes keep both cases safe.
     class MotorLike:  # type: ignore[no-redef]
-        pass
-
-    class ColorSensorLike:  # type: ignore[no-redef]
         pass
 
 
@@ -131,15 +122,12 @@ else:
 #   2 drive motors
 # The base robot may optionally have:
 #   0-2 attachment motors
-#   0-2 color sensors
 #
 # These are labelled in the diagram below. Your robot doesn't need 
 # to follow this exact layout.  The goal is more to identify the drive and
 # attachment motors and indicate whether they are on the left side or the right
 # side of your robot.
 #  When present on your robot, the following definitions are used:
-# "LCS"  Left Color Sensor
-# "RCS"  Right Color Sensor
 # "LAM"  Left Attachment Motor
 # "RAM"  Right Attachment Motor
 # "LDM"  Left Drive Motor
@@ -149,8 +137,6 @@ else:
 #        ___________________________
 # LEFT  |                           |   RIGHT
 # SIDE  |                           |   SIDE
-#       |   [ LCS ]       [ RCS ]   |   <-- Left and Right Color Sensors
-#       |                           |
 #       |   [ LAM ]       [ RAM ]   |   <-- Left and Right Attachment Motors
 #   -   |                           |   -
 #  | |  |___________________________|  | |
@@ -192,31 +178,16 @@ TURN_ACCEL: int = 1000  # deg/sec^2 — same platform cap as STRAIGHT_ACCEL
 ATTACHMENT_SPEED: int = 120  # deg/sec
 
 #############################################
-# Color Sensor Settings
-#############################################
-# Reflection is 0 (dark) to 100 (bright). On the FLL mat, black lines read
-# about 5-15 and white about 80-100. Run color_check.py to measure your
-# own sensors, then set BLACK_THRESHOLD between black and white
-# (closer to black).
-BLACK_THRESHOLD: int = 20
-
-#############################################
 # Define Robot Port Mappings
 #############################################
 # This needs to be setup according to how you
-# wired your robot.  If you don't have color sensor(s) or
-# attachment motor(s) you can comment them out.
+# wired your robot.  If you don't have attachment motor(s)
+# you can comment them out.
 PORT_MAPPING: dict[str, Port] = {
     "ldm": Port.B,  # Left Drive Motor (Required)  — verified physical left on lucky-chicken-2
     "rdm": Port.F,  # Right Drive Motor (Required) — verified physical right on lucky-chicken-2
     "lam": Port.A,  # Left Attachment Motor  — verified on lucky-chicken-2
     "ram": Port.E,  # Right Attachment Motor — verified on lucky-chicken-2
-    # Color sensors: NOT mounted on lucky-chicken-2 yet, so they are off.
-    # After mounting them on ports C and D, remove the # from both lines
-    # and check left/right with color_check.py. Until then, the line
-    # helpers just drive max_distance and report "no line found".
-    #"lcs": Port.C,  # Left Color Sensor
-    #"rcs": Port.D,  # Right Color Sensor
 }
 
 
@@ -268,7 +239,7 @@ RAM_POSITIVE_DIRECTION: Direction = Direction.CLOCKWISE
 # NoOp stand-ins for missing hardware
 # -----------------------------
 # These are plain classes (no Protocol inheritance) so they work on MicroPython.
-# Pyright checks structural compatibility against MotorLike / ColorSensorLike
+# Pyright checks structural compatibility against MotorLike
 # automatically because Protocols use structural subtyping.
 
 class NoOpMotorControl:
@@ -309,20 +280,10 @@ class NoOpMotor:
         return True
 
 
-class NoOpColorSensor:
-    """ColorSensor-shaped object that returns safe defaults when not installed."""
-
-    def reflection(self):
-        return 50
-
-    def ambient(self):
-        return 0
-
-
 ################################
 # Define Robot Class
 ################################
-# The Robot class describes your robot including which motors and sensors
+# The Robot class describes your robot including which motors
 # are present.  You may also choose to add custom methods like line following,
 # a wheel cleaning routine, gyro calibration, etc. 
 class robot:
@@ -332,7 +293,7 @@ class robot:
 
         Design goal for kid-friendly mission editing:
         - No attribute should be Optional/None in common usage.
-        - Missing attachments/sensors become NoOp objects instead of None,
+        - Missing attachment motors become NoOp objects instead of None,
           so VS Code doesn't show "attribute of None" squiggles.
         """
         self.port_mapping = port_mapping
@@ -414,21 +375,6 @@ class robot:
                 )
             except Exception as e:
                 print("Right attachment motor initialization error", e)
-        
-        # --- Color sensors (real or NoOp) ---
-        self.lcs: ColorSensorLike = NoOpColorSensor()
-        if "lcs" in self.port_mapping:
-            try:
-                self.lcs = ColorSensor(self.port_mapping["lcs"])
-            except Exception as e:
-                print("Left color sensor initialization error", e)
-        
-        self.rcs: ColorSensorLike = NoOpColorSensor()
-        if "rcs" in self.port_mapping:
-            try:
-                self.rcs = ColorSensor(self.port_mapping["rcs"])
-            except Exception as e:
-                print("Right color sensor initialization error", e)
 
     #####################################
     # Custom Methods
@@ -511,12 +457,8 @@ class robot:
     # Re-aligning during a mission
     #####################################
     # Small start-position errors grow the farther the robot drives.
-    # These helpers fix them in the middle of a mission by lining up
-    # against something on the field.
-
-    def _mm_to_deg(self, mm_per_s):
-        """Convert a drive speed in mm/s to wheel speed in deg/s."""
-        return int(mm_per_s * 360 / (3.14159 * TIRE_DIAMETER))
+    # square_on_wall() fixes them in the middle of a mission by lining up
+    # against a wall or mission model.
 
     def square_on_wall(self, backward=True, power=40, max_time=1500, heading=0):
         """Push gently into a wall until both wheels stop, so the robot is square to it.
@@ -546,79 +488,6 @@ class robot:
             wait(10)
         wait(200)  # keep pushing a moment so both wheels sit flat
         self.robot.reset(0, heading)
-
-    def drive_until_line(self, speed=150, max_distance=600, threshold=BLACK_THRESHOLD):
-        """Drive straight until either color sensor sees a black line.
-
-        Use a negative speed to drive backward. Stops after max_distance mm
-        if no line is found.
-
-        Returns:
-            True if a line was found, False if it gave up.
-
-        Example:
-            r.drive_until_line(200)           # drive to the next black line
-            r.robot.straight(60)              # then a short, exact move
-        """
-        start = self.robot.distance()
-        self.robot.drive(speed, 0)
-        found = False
-        while abs(self.robot.distance() - start) < max_distance:
-            if self.lcs.reflection() < threshold or self.rcs.reflection() < threshold:
-                found = True
-                break
-            wait(5)
-        self.robot.brake()
-        if not found:
-            print("drive_until_line: no line found within", max_distance, "mm")
-        return found
-
-    def square_on_line(self, speed=80, max_distance=300, threshold=BLACK_THRESHOLD, heading=None):
-        """Drive to a black line and stop each wheel on it, so the robot is square to the line.
-
-        Each wheel stops when the color sensor on its side sees black.
-        Needs both color sensors (left on lcs, right on rcs). Go slowly:
-        speed 50-100 mm/s works best.
-
-        Arguments:
-            speed: mm/s; negative to back onto a line.
-            max_distance: give up after this many mm.
-            threshold: reflection below this counts as black.
-            heading: if given, the gyro is set to this heading once squared.
-
-        Returns:
-            True if both sensors found the line, False if it gave up.
-        """
-        self.robot.stop()
-        wheel_speed = self._mm_to_deg(speed)
-        max_deg = self._mm_to_deg(max_distance)
-        left_start = self.ldm.angle()
-        right_start = self.rdm.angle()
-        self.ldm.run(wheel_speed)
-        self.rdm.run(wheel_speed)
-        left_done = False
-        right_done = False
-        while not (left_done and right_done):
-            if not left_done and self.lcs.reflection() < threshold:
-                self.ldm.hold()
-                left_done = True
-            if not right_done and self.rcs.reflection() < threshold:
-                self.rdm.hold()
-                right_done = True
-            if (abs(self.ldm.angle() - left_start) > max_deg
-                    or abs(self.rdm.angle() - right_start) > max_deg):
-                self.ldm.hold()
-                self.rdm.hold()
-                print("square_on_line: line not found within", max_distance, "mm")
-                break
-            wait(5)
-        found = left_done and right_done
-        # Make the drive base start fresh from where the wheels are now.
-        if heading is None:
-            self.robot.reset(0, self.hub.imu.heading())
-        else:
-            self.robot.reset(0, heading)
-        return found
 
     def show_battery_level(self):
         """Display battery level using LED ring and matrix."""
