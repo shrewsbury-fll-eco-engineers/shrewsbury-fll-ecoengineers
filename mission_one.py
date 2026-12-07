@@ -15,10 +15,15 @@
 ################################################################################
 from robot import robot
 
+ARM = 120  # deg/s for the arm moves below that used to say 300
+
 def mission_one(r: robot):
     print("Running Mission 1")
+    # Arm speed: tuned with the arms at 120 deg/s (robot.py used to cap every
+    # attachment at 120, so the old 300 values really ran at 120).
+    # To speed up, raise ARM a little at a time (e.g. 200) and re-test.
     r.robot.settings(400,800,120,240)
-    r.lam.run_angle(300, 120)
+    r.lam.run_angle(ARM, 120)
     r.robot.straight(451)
     r.robot.turn(-10)
     r.robot.straight(220)
@@ -32,7 +37,7 @@ def mission_one(r: robot):
     r.robot.settings(400,800, 120, 240)
     r.robot.turn(-45)
     r.robot.straight(330)
-    r.lam.run_angle(300,-180)
+    r.lam.run_angle(ARM, -180)
     r.robot.straight(-1000)
 
 

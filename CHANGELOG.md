@@ -3,7 +3,7 @@
 ## 2026-12-06
 
 ### Fixed
-- Attachment motors are no longer capped at 120 deg/s. Speeds in missions like `run_angle(600, ...)` and `run_angle(1000, ...)` now run as written, so missions 5 and 6 are faster. Re-test them: arms move faster than before.
+- Attachment motors are no longer capped at 120 deg/s in `robot.py`, so a mission can run an arm faster when it asks for it. Missions 1, 5 and 6 were tuned under the old cap, so each now has `ARM = 120` at the top and uses it for the moves that used to say 300/600/1000: they behave exactly like on `main`. Running them at 600-1000 made the arms swing hard and threw the robot off ("wild" mission 5). Raise `ARM` a little at a time to speed a mission up.
 - Every mission now starts in the same state: the menu calls `reset_for_mission()` (default drive settings, gyro heading 0, distance 0) before each mission, so settings no longer carry over from the previous mission.
 - Motors now go loose after every mission (`stop_all()`), not only when a mission is stopped with the button. Before, the wheels kept holding their position, so placing the robot by hand made the next mission start from the wrong spot.
 
@@ -32,7 +32,8 @@ Instead of placing the robot perfectly, line it up again partway through the mis
 
 ### Testing notes
 - Not yet tested on the real robot. All files compile for the hub, and the full match order (7, 6, 4, 1, 5, 3) and the new helpers were run on a computer with a fake robot.
-- **Missions 5 and 6 will move their arms much faster** (they ask for 600-1000 deg/s). Mission 1's arm also goes from 120 to 300 deg/s. If an arm overshoots or slams, lower that number. Notes in the code mark these spots. Mission 7 doesn't change: its speeds were already under 120.
+- **Missions 1, 5 and 6** run their arms at `ARM = 120`, the same as on `main`, so they should behave as before. To make one faster, raise its `ARM` a little at a time (e.g. 200) and re-test.
+- **Mission 7 was sped up**: same distances, turns and arm angles, with faster drive speeds and arm moves that keep speed x time the same (e.g. `run_time(-20, 1000)` -> `run_time(-80, 333)`), and a 700 mm/s drive home. If an arm doesn't go far enough, add a little time. Old values are in the comments.
 - **Mission 4** used to start with mission 6's turn settings. Now it starts with the defaults, so check that its ending curve still lands in the right place.
 - **Next step:** no mission uses the new helpers yet. Try adding `r.square_on_wall()` at a point where mission 6 or 1 drifts.
 

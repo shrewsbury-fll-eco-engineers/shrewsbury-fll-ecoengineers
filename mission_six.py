@@ -16,18 +16,23 @@
 from robot import robot
 from pybricks.tools import wait
 
+ARM = 120  # deg/s for the arm moves below that used to say 300 or 1000
+
 def mission_six(r: robot):
     print("Running Mission 6")
+    # Arm speed: tuned with the arms at 120 deg/s (robot.py used to cap every
+    # attachment at 120, so the old 300/1000 values really ran at 120).
+    # To speed up, raise ARM a little at a time (e.g. 200) and re-test.
     r.robot.settings(500, 1000, 120, 240)
     r.robot.straight(100)
     r.robot.turn(-50)
     r.robot.straight(500)
     # Mission 15 (right side)
-    r.ram.run_angle(300, -40)
+    r.ram.run_angle(ARM, -40)
     r.robot.straight(50)
     r.robot.turn(-38)
     r.robot.straight(5)
-    r.ram.run_angle(300, 80)
+    r.ram.run_angle(ARM, 80)
     r.robot.straight(10)
     r.robot.straight(-20)
     r.robot.turn(-6)
@@ -37,9 +42,7 @@ def mission_six(r: robot):
     wait(1000)
     r.ram.run_angle(50, 30)
     r.robot.straight(-50)
-    # NOTE: this ran at 120 deg/s before 2026-12-06 (attachment speed cap).
-    # At 1000 it is much faster; lower it if the arm slams.
-    r.ram.run_angle(1000, -130)
+    r.ram.run_angle(ARM, -130)
     # Mission 6
     r.robot.straight(-10)
     r.robot.turn(70)
