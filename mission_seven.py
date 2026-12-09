@@ -18,25 +18,28 @@ from robot import TURN_RATE, robot
 def mission_seven(r: robot):
     print("Running Mission 7")
     r.robot.settings(straight_speed=150, turn_rate=TURN_RATE)
-    r.robot.straight(300)
+    r.robot.straight(350)
 
-    
-    r.ram.run_time(-20,1000)
-    r.robot.turn(7.5)
-    r.robot.straight(50)
-    r.ram.run_time(-20,1000)
+    r.robot.turn(8.5)
+    r.robot.straight(80)
+    r.ram.run_time(-55,1000)
     r.robot.straight(-150)
     r.ram.run_time(40,1000)
+    r.robot.straight(-50)
+    r.robot.turn(-10)
+
+    r.ram.run_time(-130,1000)
+    r.lam.run_time(-130,1000)
+
+    r.robot.straight(200)
+    r.robot.turn(20)
+    r.lam.run_time(50,1000)
+    r.robot.straight(-50)
+    r.robot.turn(-30)
+    r.lam.run_time(100,1000)
+    r.robot.straight(420)
     r.robot.straight(-150)
-    r.robot.turn(-14.85)
-    r.robot.settings(straight_speed=400, turn_rate=TURN_RATE)
-    r.robot.straight(650)
-
-    r.lam.run_time(100,2750)
-    r.robot.straight(-200)
-    r.lam.run_time(-100,1000)
-    r.robot.straight(-10000)
-
+    r.robot.turn(27)
 ################################
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.
