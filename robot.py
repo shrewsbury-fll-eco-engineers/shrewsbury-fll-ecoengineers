@@ -466,6 +466,32 @@ class robot:
         self._straight_drive_active = False
         self.robot.drive(0, rate)
 
+    #####################################
+    # Mission start
+    #####################################
+
+    def reset_for_mission(self):
+        """Put the robot in the same known state before every mission.
+
+        The menu calls this right before each mission, so every mission
+        starts exactly like it would after a fresh power-on:
+        - drive settings back to the defaults at the top of this file
+        - gyro on, heading = 0 (the way the robot faces in base)
+        - driven distance = 0, attachment angles = 0
+        Attachment speed limits are NOT changed here.
+        Missions that want other speeds call r.robot.settings(...) themselves.
+        """
+        # reset() also stops the drive base and sets the gyro heading to 0.
+        self.robot.use_gyro(True)
+        self.robot.reset(0, 0)
+        self.robot.settings(
+            STRAIGHT_SPEED, STRAIGHT_ACCEL,
+            TURN_RATE, TURN_ACCEL,
+        )
+        self._straight_drive_active = False
+        self.lam.reset_angle(0)
+        self.ram.reset_angle(0)
+
     def show_battery_level(self):
         """Display battery level using LED ring and matrix."""
         self.hub.display.off()

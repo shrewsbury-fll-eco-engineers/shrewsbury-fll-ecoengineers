@@ -77,6 +77,9 @@ def menu(r: robot):
         selected = hub_menu(*ordered)
 
         index = labels.index(selected)
+        # Same starting state every time: default speeds, gyro heading 0,
+        # distance 0. No settings carry over from the previous mission.
+        r.reset_for_mission()
         try:
             missions[index][1](r)
         except SystemExit:
