@@ -31,15 +31,16 @@ def mission_seven(r: robot):
     r.ram.run_time(-130,1000)
     r.lam.run_time(-130,1000)
 
-    r.robot.straight(200)
+    r.robot.straight(250)
     r.robot.turn(20)
-    r.lam.run_time(50,1000)
-    r.robot.straight(-50)
-    r.robot.turn(-30)
-    r.lam.run_time(100,1000)
-    r.robot.straight(420)
+    r.lam.run_time(40,1000)
     r.robot.straight(-150)
-    r.robot.turn(27)
+    r.robot.turn(-22)
+    r.lam.run_time(100,1000)
+    r.robot.straight(426)
+    r.robot.turn(-20)
+    r.robot.settings(straight_speed=100, turn_rate=TURN_RATE)
+    r.robot.straight(-200)
 ################################
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.
