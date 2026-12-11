@@ -31,14 +31,16 @@ def mission_one(r: robot):
 
     r.robot.settings(600,1200,120,240)
     r.robot.straight(-30)
-    r.robot.turn(40)
+    r.robot.turn(43)
     r.robot.straight(-600)
 
     r.robot.settings(400,800, 120, 240)
     r.robot.turn(-45)
     r.robot.straight(330)
-    r.lam.run_angle(ARM, -180)
-    r.robot.straight(-1000)
+    r.lam.run_angle(ARM, -200)
+    r.robot.straight(-350)
+    r.robot.turn(-45)
+    r.robot.straight(-50)
 
 
 ################################

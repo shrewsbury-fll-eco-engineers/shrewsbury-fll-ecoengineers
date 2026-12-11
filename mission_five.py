@@ -12,23 +12,18 @@
 ################################################################################
 
 from robot import robot
-
-
-ARM = 120  # deg/s for every arm move in this mission
+from pybricks.tools import wait
 
 
 def mission_five(r: robot):
     print("Running Reaching Roots Mission (Fast)")
 
-    # Snappy drive settings
+    # Initialize gyro and snappy drive settings
+    r.robot.use_gyro(True)
     r.robot.settings(straight_speed=600, straight_acceleration=1200, turn_rate=200, turn_acceleration=400)
 
-    # Arm speed: this mission was tuned with the arms at 120 deg/s (robot.py
-    # used to cap every attachment at 120, so the old 600/1000 values really
-    # ran at 120). At 600-1000 the arms swing too hard and throw the robot
-    # off. To speed up, raise ARM a little at a time (e.g. 200) and re-test.
     # Initial mechanism action and approach
-    #r.ram.run_angle(ARM, 120)
+    r.ram.run_angle(1000, 120)
     r.robot.straight(750)
     r.robot.reset(0, 0)
 
@@ -36,7 +31,7 @@ def mission_five(r: robot):
     # Adjust settings for precision section
     r.robot.settings(straight_speed=400, straight_acceleration=800, turn_rate=150, turn_acceleration=300)
 
-  # Boosted motor speed from 40 to 600
+    # Boosted motor speed from 40 to 600
     r.ram.run_angle(600, -70)
     r.lam.run_angle(600, -100)
     r.robot.straight(128)
@@ -60,7 +55,15 @@ def mission_five(r: robot):
     r.robot.straight(-200)
     r.robot.turn(5)
     r.robot.straight(-73)
+
+    # Increased attachment speeds
+    #r.ram.run_angle(600, 90)
+    #r.lam.run_angle(600, 90)
+
+    #r.robot.straight(-240)
     r.robot.turn(35)
+    #r.robot.straight(-300)
+    #r.robot.turn(45)
     r.robot.straight(-1000)
 
 ################################
