@@ -40,7 +40,7 @@ def mission_one(r: robot):
     r.lam.run_angle(ARM, -200)
     r.robot.straight(-350)
     r.robot.turn(-45)
-    r.robot.straight(-50)
+    r.robot.straight(-100)
 
 
 ################################
