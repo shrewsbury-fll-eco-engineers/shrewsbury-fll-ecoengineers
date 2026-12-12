@@ -33,6 +33,7 @@ def menu(r: robot):
     from mission_five import mission_five
     from mission_six import mission_six
     from mission_seven import mission_seven
+    from mission_eight import mission_eight
     #from mission_eight import mission_eight
     #from mission_nine import mission_nine
     #from mission_fifteen import mission_fifteen
@@ -46,6 +47,7 @@ def menu(r: robot):
     missions = [
         ("7", mission_seven),
         ("6", mission_six),
+        ("8", mission_eight),
         ("4", mission_four),
         ("1", mission_one),
         ("5", mission_five),

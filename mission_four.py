@@ -35,8 +35,9 @@ def mission_four(r: robot):
     timer = StopWatch()
     r.robot.straight(950)
     r.robot.arc(100, 180)
+    r.robot.arc(100, -180)
     r.robot.straight(-1000)
-
+    
    # r.robot.straight(2300)
    # print("Mission 4 drive time:", timer.time(), "ms")
     #r.robot.drive(0,10)

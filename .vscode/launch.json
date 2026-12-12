@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run on Lucky chicken",
+      "name": "Run on lucky-chicken-1",
       "type": "debugpy",
       "request": "launch",
       "module": "pybricksdev",
@@ -12,7 +12,7 @@
         "run",
         "ble",
         "--name",
-        "Lucky Chicken",
+        "lucky-chicken-1",
         "${workspaceFolder}/main.py"
       ]
     },
