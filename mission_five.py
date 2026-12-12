@@ -25,7 +25,7 @@ def mission_five(r: robot):
     # Initial mechanism action and approach
     r.ram.run_angle(1000, 120)
     r.robot.straight(750)
-    r.robot.reset(0, 0)
+    r.robot.reset(0,0)
     
     
     # Adjust settings for precision section

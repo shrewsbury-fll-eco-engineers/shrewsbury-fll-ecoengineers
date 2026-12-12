@@ -17,8 +17,9 @@ from robot import TURN_RATE, robot
 
 def mission_seven(r: robot):
     print("Running Mission 7")
-    r.robot.settings(straight_speed=150, turn_rate=TURN_RATE)
+    r.robot.settings(straight_speed=400, turn_rate=TURN_RATE)
     r.robot.straight(350)
+    r.robot.reset(0,0)
 
     r.robot.turn(8.5)
     r.robot.straight(80)
@@ -28,19 +29,26 @@ def mission_seven(r: robot):
     r.robot.straight(-50)
     r.robot.turn(-10)
 
-    r.ram.run_time(-130,1000)
-    r.lam.run_time(-130,1000)
+    r.robot.reset(0,0)
 
-    r.robot.straight(250)
+    r.ram.run_time(-130,1000, wait=False)
+    r.lam.run_time(-130,1000, wait=False)
+
+    r.robot.straight(215)
     r.robot.turn(20)
-    r.lam.run_time(40,1000)
+    r.lam.run_angle(999, 35)
     r.robot.straight(-150)
-    r.robot.turn(-22)
-    r.lam.run_time(100,1000)
-    r.robot.straight(426)
-    r.robot.turn(-20)
-    r.robot.settings(straight_speed=100, turn_rate=TURN_RATE)
-    r.robot.straight(-200)
+    r.robot.turn(-21)
+    r.lam.run_angle(999, -100)
+    r.robot.straight(260)
+    r.lam.run_angle(60, 60)
+    r.robot.straight(70)
+    r.robot.straight(-70)
+    r.lam.run_angle(999, -100)
+    r.lam.run_angle(999, 100)
+    r.robot.reset(0,0)
+    r.robot.straight(-600)
+    
 ################################
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.

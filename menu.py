@@ -26,6 +26,7 @@ from pybricks.parameters import Side
 from pybricks.tools import hub_menu, wait
 
 def menu(r: robot):
+    from mission_nine import mission_nine
     from mission_one import mission_one
     from mission_three import mission_three
     from mission_four import mission_four
@@ -35,11 +36,11 @@ def menu(r: robot):
     # Missions in run order: (menu label, function).
     # The menu opens on the first entry, and after each mission it moves
     # to the next one, so this list IS the match run order.
-    # Match order: 7, 6, 4, 1, 5, 3. Use the arrows to pick a different one.
-    # Missions 2, 8 and 9 are empty templates: add them here (and import
-    # them above) once they have code, so they don't waste button presses.
+    # Match order: 7, 9, 6, 4, 1, 5, 3. Use the arrows to pick a different one.
+    # Missions 2 and 8 are empty templates: add them here once they have code.
     missions = [
         ("7", mission_seven),
+        ("9", mission_nine),
         ("6", mission_six),
         ("4", mission_four),
         ("1", mission_one),
