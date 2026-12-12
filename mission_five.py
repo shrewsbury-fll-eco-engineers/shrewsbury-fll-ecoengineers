@@ -13,6 +13,7 @@
 
 from robot import robot
 from pybricks.tools import wait
+from pybricks.parameters import Stop
 
 
 def mission_five(r: robot):
@@ -52,19 +53,20 @@ def mission_five(r: robot):
     # Maximize speed for return travel
     r.robot.settings(straight_speed=700, straight_acceleration=1400, turn_rate=220, turn_acceleration=440)
 
-    r.robot.straight(-200)
-    r.robot.turn(5)
-    r.robot.straight(-73)
+    # Old return path (stop-and-turn), kept for reference:
+    # r.robot.straight(-200)
+    # r.robot.turn(5)
+    # r.robot.straight(-73)
+    # r.robot.turn(38)
+    # r.robot.straight(-1000)
 
-    # Increased attachment speeds
-    #r.ram.run_angle(600, 90)
-    #r.lam.run_angle(600, 90)
-
-    #r.robot.straight(-240)
-    r.robot.turn(38)
-    #r.robot.straight(-300)
-    #r.robot.turn(45)
-    r.robot.straight(-1000)
+    # New return path: one smooth backward arc that ends at the same spot
+    # and heading as above. then=Stop.NONE means the robot flows straight
+    # into the next move without stopping in between.
+    # If the robot curves the wrong way, change -150 to 150.
+    r.robot.straight(-207, then=Stop.NONE)
+    r.robot.arc(-150, angle=-43, then=Stop.NONE)
+    r.robot.straight(-950)
 
 ################################
 # KEEP THIS AT THE END OF THE FILE
