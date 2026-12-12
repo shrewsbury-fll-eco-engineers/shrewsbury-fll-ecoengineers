@@ -36,6 +36,8 @@ def mission_seven(r: robot):
     r.lam.run_time(100,2750)
     r.robot.straight(-200)
     r.lam.run_time(-100,1000)
+    # Faster return to base (last move only)
+    r.robot.settings(straight_speed=700, straight_acceleration=1400)
     r.robot.straight(-10000)
 
 ################################

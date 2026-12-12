@@ -24,7 +24,7 @@ def mission_one(r: robot):
     r.robot.straight(451)
     r.robot.turn(-10)
     r.robot.straight(220)
-    r.robot.turn(-25)
+    r.robot.turn(-35)
 
     r.robot.settings(600,1200,120,240)
     r.robot.straight(-30)
@@ -34,7 +34,11 @@ def mission_one(r: robot):
     r.robot.settings(400,800, 120, 240)
     r.robot.turn(-45)
     r.robot.straight(330)
-    r.lam.run_angle(300,-180)
+    r.lam.run_angle(300,-90)
+    r.robot.straight(-20)
+    r.lam.run_angle(300,-90)
+    # Faster return to base (last move only)
+    r.robot.settings(straight_speed=700, straight_acceleration=1400)
     r.robot.straight(-1000)
 
 
