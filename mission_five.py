@@ -65,7 +65,7 @@ def mission_five(r: robot):
     # into the next move without stopping in between.
     # If the robot curves the wrong way, change -150 to 150.
     r.robot.straight(-207, then=Stop.NONE)
-    r.robot.arc(-150, angle=-43, then=Stop.NONE)
+    r.robot.arc(-150, angle=-48, then=Stop.NONE)
     r.robot.straight(-950)
 
 ################################
