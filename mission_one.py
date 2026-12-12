@@ -24,7 +24,7 @@ def mission_one(r: robot):
     r.robot.straight(451)
     r.robot.turn(-10)
     r.robot.straight(220)
-    r.robot.turn(-35)
+    r.robot.turn(-30)
 
     r.robot.settings(600,1200,120,240)
     r.robot.straight(-30)
