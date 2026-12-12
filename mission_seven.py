@@ -39,15 +39,9 @@ def mission_seven(r: robot):
     r.lam.run_angle(999, 35)
     r.robot.straight(-150)
     r.robot.turn(-21)
-    r.lam.run_angle(999, -100)
-    r.robot.straight(260)
-    r.lam.run_angle(60, 60)
-    r.robot.straight(70)
-    r.robot.straight(-70)
-    r.lam.run_angle(999, -100)
-    r.lam.run_angle(999, 100)
-    r.robot.reset(0,0)
-    r.robot.straight(-600)
+
+    r.lam.run_time(180,1000, wait=False)
+    r.robot.straight(-300)
 
 ################################
 # KEEP THIS AT THE END OF THE FILE
