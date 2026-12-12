@@ -14,6 +14,7 @@
 #
 ################################################################################
 from robot import TURN_RATE, robot
+from pybricks.tools import wait
 
 def mission_nine(r: robot):
     print("Running Mission 9")
