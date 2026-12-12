@@ -22,6 +22,8 @@ def mission_nine(r: robot):
     r.ram.run_angle(1500,90)
     r.ram.run_angle(999,-50)
     r.robot.straight(-370)
+    wait(10000)
+
 ################################
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.

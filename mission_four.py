@@ -35,6 +35,8 @@ def mission_four(r: robot):
     timer = StopWatch()
     r.robot.straight(1500)
     r.robot.arc(-200, 100)
+    wait(10000)
+
     #r.robot.arc(100, 180)
     #r.robot.straight(-1000)
 

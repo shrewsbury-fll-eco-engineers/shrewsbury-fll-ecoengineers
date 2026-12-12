@@ -67,6 +67,8 @@ def mission_five(r: robot):
     r.robot.straight(-207, then=Stop.NONE)
     r.robot.arc(-150, angle=-48, then=Stop.NONE)
     r.robot.straight(-950)
+    wait(10000)
+
 
 ################################
 # KEEP THIS AT THE END OF THE FILE

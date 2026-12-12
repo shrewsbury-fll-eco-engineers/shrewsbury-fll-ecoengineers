@@ -82,6 +82,7 @@ def mission_six(r: robot):
     r.robot.straight(-500)
     r.robot.turn(160)
     r.robot.arc(400, angle=60)
+    wait(10000)
 
 
 # KEEP THIS AT THE END OF THE FILE

@@ -40,6 +40,7 @@ def mission_one(r: robot):
     # Faster return to base (last move only)
     r.robot.settings(straight_speed=700, straight_acceleration=1400)
     r.robot.straight(-1000)
+    wait(10000)
 
 
 ################################
