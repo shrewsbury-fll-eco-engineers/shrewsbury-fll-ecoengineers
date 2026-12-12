@@ -33,6 +33,7 @@ def menu(r: robot):
     from mission_five import mission_five
     from mission_six import mission_six
     from mission_seven import mission_seven
+    from mission_nine import mission_nine
     #from mission_eight import mission_eight
     #from mission_nine import mission_nine
     #from mission_fifteen import mission_fifteen
@@ -40,10 +41,11 @@ def menu(r: robot):
     # Missions in run order: (menu label, function).
     # The menu opens on the first entry, and after each mission it moves
     # to the next one, so this list IS the match run order.
-    # Match order: 7, 6, 4, 1, 5, 3. The rest stay reachable with the arrows.
+    # Match order: 7, 9, 6, 4, 1, 5, 3. The rest stay reachable with the arrows.
     # Mission 12 is left out until it is ready (it used to be on the
     # menu but did nothing when selected, which wasted button presses).
     missions = [
+        ("9", mission_nine),
         ("7", mission_seven),
         ("6", mission_six),
         ("4", mission_four),
@@ -77,6 +79,9 @@ def menu(r: robot):
         selected = hub_menu(*ordered)
 
         index = labels.index(selected)
+        # Same starting state every time: default speeds, gyro heading 0,
+        # distance 0. No settings carry over from the previous mission.
+        r.reset_for_mission()
         try:
             missions[index][1](r)
         except SystemExit:

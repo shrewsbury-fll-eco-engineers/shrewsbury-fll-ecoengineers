@@ -61,25 +61,30 @@ def mission_six(r: robot):
     #mission 6
     r.robot.straight(-10)
     r.robot.turn(70)
-    #Trying out a arc move for this 
+    #Trying out a arc move for this
     r.robot.arc(391, angle=41)
     r.robot.turn(30)
     #r.robot.straight(120)
     #r.robot.turn(35)
     #r.robot.straight(165)
     #r.robot.turn(35)
+    r.ram.run_angle(1000, 200)
     r.robot.straight(90)
     r.robot.settings(70, 140, 120, 240)
     r.robot.straight(90)
     r.robot.settings(700,1400,120,240)
+    r.ram.control.limits(speed=1000, acceleration=5000)   # allow full speed
+    r.ram.run_angle(1000, -230)                           # ~0.25 s instead of ~2 s
+    r.ram.control.limits(speed=120)
     r.robot.straight(-50)
     r.robot.turn(-80)
     # Mission #11
     r.robot.straight(-500)
     r.robot.turn(160)
     r.robot.arc(400, angle=60)
+    wait(10000)
 
-    
+
 # KEEP THIS AT THE END OF THE FILE
 # This redirects to running main.
 ################################
