@@ -33,6 +33,7 @@ def menu(r: robot):
     from mission_five import mission_five
     from mission_six import mission_six
     from mission_seven import mission_seven
+    from mission_nine import mission_nine
     #from mission_eight import mission_eight
     #from mission_nine import mission_nine
     #from mission_fifteen import mission_fifteen
@@ -45,6 +46,7 @@ def menu(r: robot):
     # menu but did nothing when selected, which wasted button presses).
     missions = [
         ("7", mission_seven),
+        ("9", mission_nine),
         ("6", mission_six),
         ("4", mission_four),
         ("1", mission_one),
