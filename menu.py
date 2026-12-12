@@ -45,8 +45,8 @@ def menu(r: robot):
     # Mission 12 is left out until it is ready (it used to be on the
     # menu but did nothing when selected, which wasted button presses).
     missions = [
-        ("7", mission_seven),
         ("9", mission_nine),
+        ("7", mission_seven),
         ("6", mission_six),
         ("4", mission_four),
         ("1", mission_one),
